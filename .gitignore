@@ -1,0 +1,9 @@
+venv/
+.venv/
+__pycache__/
+student_db/
+.env
+.streamlit/secrets.toml
+attendance_log.csv
+subjects.json
+subjects.json.tmp

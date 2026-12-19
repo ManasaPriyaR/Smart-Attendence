@@ -1,0 +1,13 @@
+# Python 3.11, CPU
+streamlit>=1.50,<2
+streamlit-webrtc==0.63.11
+av>=14,<17
+numpy==1.26.4
+pandas>=2.2,<3
+opencv-python==4.11.0.86
+onnxruntime>=1.18,<2
+qdrant-client>=1.12,<2
+insightface==1.0.1
+tzdata
+
+tornado>=6.4,<7
