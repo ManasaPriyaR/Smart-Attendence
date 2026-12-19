@@ -1,8 +1,12 @@
 # Rollcall | Smart Campus attendance
 
+**[Open the live demo ↗](https://rollcall-manasapriyar.streamlit.app/)** · [View the deployed source](https://github.com/ManasaPriyaR/Smart-Attendence/tree/feature/browser-attendance)
+
+Explore the dashboard, manage sample students and subjects, and download attendance reports. No sign-in is required. Each visitor gets a separate demo session.
+
 ## Linux and GitHub Codespaces
 
-Use the upgraded files from this branch. A Codespace opened on the original main branch will still have the old app. To try local changes without pushing, upload the changed source, requirements and .streamlit/config.toml into a private Codespace, keeping their relative paths. Back up any existing student_db/ and attendance_log.csv before switching versions.
+The setup instructions below apply to the [deployed branch](https://github.com/ManasaPriyaR/Smart-Attendence/tree/feature/browser-attendance). Select `feature/browser-attendance` before creating a Codespace. Back up any existing student_db/ and attendance_log.csv before switching versions.
 
 From the repository root in a Debian/Ubuntu Codespace with Python 3.11 (use `pyenv install -s 3.11.11 && pyenv local 3.11.11` if needed):
 
