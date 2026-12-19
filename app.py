@@ -19,6 +19,12 @@ padding:16px 20px;box-shadow:0 3px 12px #14385906}
 [data-testid="stMetricValue"] {color:#087865;font-weight:650}
 </style>""", unsafe_allow_html=True)
 
+visitor = st.session_state.get("visitor")
+if visitor is not None:
+    records = visitor.records
+    catalog = visitor.catalog
+
+
 def navigate(destination):
     st.session_state.workspace = destination
 
@@ -35,6 +41,9 @@ with st.sidebar:
     page = st.radio("Workspace", ["Dashboard", "Live Attendance", "Register Student",
                                     "Registered Students", "Subject Management"], key="workspace")
     st.divider()
+    if visitor is not None:
+        st.info("Public demo · Sample records and edits are private to this session.")
+        st.button("Reset demo", on_click=st.session_state.clear)
     st.write(now().strftime("%A, %d %B %Y"))
     st.caption("Each student is counted once per subject per day.")
 
@@ -62,9 +71,9 @@ if page in ("Registered Students", "Subject Management"):
     try:
         from roster_ui import directory, management
         if page == "Registered Students":
-            directory(navigate)
+            directory(navigate, visitor)
         else:
-            management(navigate, records())
+            management(navigate, records(), visitor)
     except ValueError as exc:
         st.error(str(exc))
     except Exception:
@@ -122,6 +131,8 @@ elif page == "Register Student":
         st.caption("Leave empty to keep existing enrollments. Manage them later in Registered Students.")
         st.caption("Using an existing ID replaces its registration. Obtain consent before capture.")
     with b:
+        if visitor is not None:
+            st.info("Use a nickname and a test ID. Only capture yourself. The server processes your photo and keeps the face template in this session. Reset the demo to clear it.")
         photo = st.camera_input("Portrait · one face, facing the camera")
     if a.button("Save registration", type="primary", disabled=not (name and sid and photo)):
         import cv2
@@ -130,7 +141,7 @@ elif page == "Register Student":
         try:
             with st.spinner("Checking portrait and saving face data…"):
                 image = cv2.imdecode(np.frombuffer(photo.getvalue(), np.uint8), cv2.IMREAD_COLOR)
-                if register(image, sid, name, assigned or None):
+                if register(image, sid, name, assigned or None, visitor):
                     st.success(f"Saved and verified {name} ({sid}).")
                     st.button("View registered students", on_click=navigate, args=("Registered Students",))
                 else:
@@ -166,18 +177,21 @@ else:
     if not subject:
         controls.info("Choose a subject code to enable the camera. Then select Start and allow camera access.")
         st.stop()
-    from db_utils import students
-    people = students()
+    if visitor is not None:
+        people = visitor.faces
+    else:
+        from db_utils import students
+        people = students()
     if not people:
-        controls.warning("No registered faces on this server. Register a student here before starting.")
+        controls.warning("Sample students have no face data. Register yourself to try the camera." if visitor is not None else "Register a face before starting.")
         controls.button("Register student", on_click=navigate, args=("Register Student",))
         st.stop()
-    panel.caption(f"{len(people)} registered faces on this server")
+    panel.caption(f"{len(people)} registered face(s) available")
     st.session_state.last_subject = subject
     settings = (subject, zoom, x, y)
     if st.session_state.get("active_settings") != settings or "processor" not in st.session_state:
         st.session_state.active_settings = settings
-        st.session_state.processor = Camera(*settings)
+        st.session_state.processor = Camera(*settings, visitor=visitor)
     processor = st.session_state.processor
     with controls:
         st.subheader(f"Camera · {settings[0]}")
@@ -193,7 +207,7 @@ else:
                                   "height": {"ideal": 480}, "frameRate": {"ideal": 15}},
                                   "audio": False}, async_processing=True)
         if not ctx.state.playing and processor.error:
-            st.session_state.processor = Camera(*settings)
+            st.session_state.processor = Camera(*settings, visitor=visitor)
         if ctx.state.playing:
             st.success("Camera connected · Green indicates a match. Orange indicates an unknown face.")
         else:

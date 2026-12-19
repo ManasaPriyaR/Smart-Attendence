@@ -48,6 +48,6 @@ Back up subjects.json, student_db/ and attendance_log.csv together. They stay lo
 
 ## Hosted deployment
 
-Run cloud.py with Python 3.11 and Streamlit 1.50 or newer. This entry point serves the dashboard and Python backend together. Set ROLLCALL_PASSWORD to a unique random password of at least 16 characters in the hosting service's secrets. Never add it to Git. Host behind HTTPS. Reserve app.py for local or privately authenticated use.
+Run cloud.py with Python 3.11 and Streamlit 1.50 or newer for the public demo. Visitors see fictional students and a separate in-memory workspace per browser session. Reset demo clears that workspace. No staff password is required. Use only test data. Camera frames are processed on the server. The sample students have no face templates.
 
-Use a single server and a persistent volume for real records. Streamlit Community Cloud local files can disappear on restart or redeploy. Use only test data there. The hosted database starts empty. Local student records are not uploaded.
+Keep app.py local or behind private authentication. It uses the persistent student database and attendance log and must not be published directly.

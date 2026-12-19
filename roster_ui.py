@@ -2,8 +2,7 @@ import pandas as pd
 import streamlit as st
 
 from attendance import now
-from db_utils import students, change_registration
-from subjects import catalog, daily_report, save_subject
+from subjects import daily_report
 
 
 def done(message):
@@ -11,7 +10,12 @@ def done(message):
     st.rerun()
 
 
-def directory(navigate):
+def directory(navigate, visitor=None):
+    if visitor is None:
+        from db_utils import students, change_registration
+        from subjects import catalog
+    else:
+        students, change_registration, catalog = visitor.students, visitor.change_registration, visitor.catalog
     people = students()
     items = catalog()
     left, right = st.columns([3, 1])
@@ -54,7 +58,12 @@ def directory(navigate):
             done("Registration deleted.")
 
 
-def management(navigate, logs):
+def management(navigate, logs, visitor=None):
+    if visitor is None:
+        from db_utils import students
+        from subjects import catalog, save_subject
+    else:
+        students, catalog, save_subject = visitor.students, visitor.catalog, visitor.save_subject
     items = catalog()
     with st.expander("Create subject", expanded=not items):
         with st.form("new_subject", clear_on_submit=True):

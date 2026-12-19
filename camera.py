@@ -20,13 +20,16 @@ def ice_config():
     return {"iceServers": servers}
 
 
-def register(image, student_id, name, subjects=None):
-    from db_utils import add_student, verify_saved
+def register(image, student_id, name, subjects=None, visitor=None):
     from face_utils import get_face_embeddings
     with INFERENCE:
         faces = get_face_embeddings(image)
         if len(faces) != 1:
             return False
+        if visitor is not None:
+            visitor.add_face(student_id, name, faces[0][0], subjects)
+            return True
+        from db_utils import add_student, verify_saved
         with LOCK:
             add_student(student_id, name, faces[0][0], subjects)
             verify_saved(student_id, faces[0][0])
@@ -34,7 +37,8 @@ def register(image, student_id, name, subjects=None):
 
 
 class Camera:
-    def __init__(self, subject, zoom, pan_x, pan_y):
+    def __init__(self, subject, zoom, pan_x, pan_y, visitor=None):
+        self.visitor = visitor
         self.subject = subject
         self.zoom, self.x, self.y = zoom, pan_x, pan_y
         self.last = 0
@@ -45,7 +49,12 @@ class Camera:
 
     def scan(self, image):
         self.status = "Loading face recognition…"
-        from db_utils import search_student
+        if self.visitor is None:
+            from db_utils import search_student
+            record = mark_attendance
+        else:
+            search_student = self.visitor.search
+            record = self.visitor.mark
         from face_utils import get_face_embeddings
         boxes = []
         with INFERENCE:
@@ -57,7 +66,7 @@ class Camera:
                 if known:
                     key = (sid, now().date())
                     if key not in self.seen:
-                        mark_attendance(sid, name, self.subject)
+                        record(sid, name, self.subject)
                         self.seen.add(key)
                 boxes.append((tuple(map(int, bbox)), name if known else None))
         if not boxes:
